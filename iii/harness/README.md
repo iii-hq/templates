@@ -7,7 +7,7 @@ where you chat with agents and use the apps and tools they build.
 
 You need:
 
-- The iii CLI: `curl -fsSL https://iii.dev/registry/install/iii/latest.sh | sh`
+- The iii CLI. Install it via: `curl -fsSL https://iii.dev/registry/install/iii/latest.sh | sh`
 - A project created from this template: `iii project init <name> -t harness`
 - A subscription or an API key for one AI provider, such as Anthropic, OpenAI or DeepSeek
 
@@ -36,4 +36,11 @@ iii call configuration::get id=default-ade
 ```
 
 Then open `http://127.0.0.1:<http_port>`, using the `http_port` value it
-prints.
+prints. The ADE also logs the address it listens on:
+
+```bash
+iii compose logs ade --tail 1000 | grep "console http listening"
+```
+
+To run the ADE on another port, for example beside another iii project, see
+[Ports and network access](#ports-and-network-access).
