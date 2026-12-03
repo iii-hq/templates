@@ -46,8 +46,8 @@ containers:
   # Additional providers. Uncomment a block, uncomment its key in ./.env, and
   # restart the compose daemon so it re-reads this file. llm-router reads every
   # provider key from that file through its `env_file`, so a key exported in
-  # the shell does not reach it. Add the container to the `harness`
-  # start_after list below if the harness should wait for it.
+  # the shell does not reach it. Add the container to the `harness` and `ade`
+  # start_after lists below so they wait for it.
 
   #  provider-deepseek:            # DEEPSEEK_API_KEY
   #    worker: package://provider-deepseek
@@ -139,6 +139,20 @@ containers:
   ade: # console
     worker: package://ade
     version: "latest"
+    start_after: # starts last, after every other worker
+      - queue
+      - state
+      - session-manager
+      - llm-router
+      - provider-anthropic
+      - provider-openai
+      - context-manager
+      - iii-directory
+      - cron
+      - ide
+      - harness
+      - browser
+      - kanban
 
   ide: # shell
     worker: package://ide
@@ -147,7 +161,7 @@ containers:
   harness:
     worker: package://harness
     version: "latest"
-    start_after:
+    start_after: # every other worker except ade, which starts after harness
       - state
       - queue
       - session-manager
@@ -158,6 +172,8 @@ containers:
       - iii-directory
       - cron
       - ide
+      - browser
+      - kanban
 
   browser: # Chromium sessions + one-shot fetches (browser::fetch) for verification
     worker: package://browser
