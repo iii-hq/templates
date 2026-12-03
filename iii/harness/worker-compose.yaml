@@ -53,6 +53,21 @@ containers:
   ade: # the ADE web UI (registers ade::*)
     worker: package://ade
     version: "latest"
+    start_after: # starts last, after every other worker
+      - queue
+      - state
+      - session-manager
+      - llm-router
+      - secrets
+      - context-manager
+      - iii-directory
+      - cron
+      - ide
+      - harness
+      - browser
+      - http
+      - rbac-proxy
+      - mcp-server
 
   ide: # files and commands for agents and the ADE (registers shell::* and coder::*)
     worker: package://ide
@@ -61,15 +76,20 @@ containers:
   harness:
     worker: package://harness
     version: "latest"
-    start_after:
+    start_after: # every other worker except ade, which starts after harness
       - state
       - queue
       - session-manager
       - llm-router
+      - secrets
       - context-manager
       - iii-directory
       - cron
       - ide
+      - browser
+      - http
+      - rbac-proxy
+      - mcp-server
 
   browser: # Chromium sessions + one-shot fetches (browser::fetch) for verification
     worker: package://browser

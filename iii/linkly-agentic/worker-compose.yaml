@@ -70,6 +70,19 @@ containers:
   ade:
     worker: package://ade
     version: latest
+    start_after: # starts last, after every other worker
+      - http
+      - state
+      - cron
+      - queue
+      - shell
+      - session-manager
+      - iii-directory
+      - llm-router
+      - provider-anthropic
+      - provider-openai
+      - context-manager
+      - harness
   shell:
     worker: package://ide
     version: latest
@@ -158,9 +171,10 @@ containers:
   harness:
     worker: package://harness
     version: latest
-    start_after:
+    start_after: # every other worker except ade, which starts after harness
       - context-manager
       - cron
+      - http
       - iii-directory
       - llm-router
       - provider-anthropic

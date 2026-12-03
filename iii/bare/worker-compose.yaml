@@ -16,10 +16,12 @@ engine:
 
 containers:
   # The ADE web UI on http://127.0.0.1:3113 — workers, functions, config,
-  # traces (registers ade::*).
+  # traces (registers ade::*). It starts last: when you uncomment a worker
+  # below, add it to this start_after list too.
   ade:
     worker: package://ade
     version: "latest"
+    start_after: [state, llm-router, provider-anthropic, provider-openai]
 
   # ---------------------------------------------------------------------------
   # LLM base. `state` and `llm-router` power the providers below. `llm-router`
