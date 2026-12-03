@@ -157,7 +157,10 @@ containers:
       - context-manager
       - iii-directory
       - cron
+      - ade
       - ide
+      - browser
+      - kanban
 
   browser: # Chromium sessions + one-shot fetches (browser::fetch) for verification
     worker: package://browser

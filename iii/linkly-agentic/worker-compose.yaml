@@ -159,8 +159,10 @@ containers:
     worker: package://harness
     version: latest
     start_after:
+      - ade
       - context-manager
       - cron
+      - http
       - iii-directory
       - llm-router
       - provider-anthropic
