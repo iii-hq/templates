@@ -649,8 +649,11 @@ for kit in kits:
     for agent in registry(f"/k/{name}?version={version or 'latest'}")["kit"]["agents"]:
         delivered.add(agent["id"])
 
+named = sorted(set(re.findall(r"""^\s+agent:\s*["']?([^"'\s]+)["']?\s*$""", onboarding, re.M)))
+if not named:
+    sys.exit(f"FAIL: {template.name}/onboarding.yaml: no prompt names an agent profile")
 missing = []
-for agent in sorted(set(re.findall(r"^    agent: (\S+)$", onboarding, re.M))):
+for agent in named:
     shipped = f"agents/{agent}.md"
     if agent in delivered or (template / shipped).is_file() and f"  - {shipped}" in listed:
         continue
@@ -665,9 +668,6 @@ if missing:
     sys.exit("\n".join(missing))
 PYEOF
 }
-for onboarding in "$TEMPLATE_DIR"/*/onboarding.yaml; do
-  check_onboarding_profiles "$(dirname "$onboarding")"
-done
 
 # The printed next steps lead to the setup wizard, not to a profile.
 assert_contains "$TMP_DIR/harness-init.log" "continue with the setup wizard"
@@ -812,5 +812,10 @@ if worker_init_supported "$III_INSTALLED_VERSION"; then
 else
   echo "Skipping iii worker init checks: removed in 0.23 (installed $III_INSTALLED_VERSION)"
 fi
+
+# Last, so a profile that is not published yet does not hide the checks above.
+for onboarding in "$TEMPLATE_DIR"/*/onboarding.yaml; do
+  check_onboarding_profiles "$(dirname "$onboarding")"
+done
 
 echo "init smoke tests passed"
