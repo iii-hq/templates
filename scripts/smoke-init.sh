@@ -620,7 +620,14 @@ REGISTRY = "https://api.workers.iii.dev"
 BUILT_INS = ["default", "iii", "iii-minimal"]
 template = Path(sys.argv[1])
 onboarding = (template / "onboarding.yaml").read_text()
-listed = (template / "template.yaml").read_text()
+# Only the entries of `files:` are copied: a longer path or a next step that names the file is not one.
+listed = set()
+in_files = False
+for line in (template / "template.yaml").read_text().splitlines():
+    if line[:1] not in ("", " ", "#"):
+        in_files = line.startswith("files:")
+    elif in_files and (entry := re.fullmatch(r"""  - ["']?(.+?)["']?\s*""", line)):
+        listed.add(entry.group(1))
 compose = (template / "worker-compose.yaml").read_text()
 
 
@@ -649,13 +656,14 @@ for kit in kits:
     for agent in registry(f"/k/{name}?version={version or 'latest'}")["kit"]["agents"]:
         delivered.add(agent["id"])
 
-named = sorted(set(re.findall(r"""^\s+agent:\s*["']?([^"'\s]+)["']?\s*$""", onboarding, re.M)))
+# A prompt's own keys sit four spaces in; its message text sits deeper, so an `agent:` line inside a message is not read.
+named = sorted(set(re.findall(r"""^    agent:\s*["']?([^"'\s]+)["']?\s*$""", onboarding.partition("\nprompts:\n")[2], re.M)))
 if not named:
     sys.exit(f"FAIL: {template.name}/onboarding.yaml: no prompt names an agent profile")
 missing = []
 for agent in named:
     shipped = f"agents/{agent}.md"
-    if agent in delivered or (template / shipped).is_file() and f"  - {shipped}" in listed:
+    if agent in delivered or (template / shipped).is_file() and shipped in listed:
         continue
     missing.append(
         f"FAIL: {template.name}/onboarding.yaml names agent profile {agent}, which nothing delivers.\n"
