@@ -642,7 +642,7 @@ def registry(path):
     return json.loads(out.stdout)
 
 
-workers = [w.rsplit("/", 1)[-1] for w in re.findall(r"^    worker: package://(\S+)$", compose, re.M)]
+workers = [w.rsplit("/", 1)[-1] for w in re.findall(r"""^    worker: ["']?package://([^"'\s]+)["']?$""", compose, re.M)]
 head = onboarding.split("\nprompts:\n", 1)[0]
 kits = re.findall(r"^  - ([\w.-]+/[\w.-]+(?:@\S+)?)$", head, re.M)
 
