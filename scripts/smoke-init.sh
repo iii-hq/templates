@@ -560,8 +560,9 @@ while IFS= read -r listed; do
 done <"$TMP_DIR/harness-files.txt"
 assert_file "$HARNESS_DIR/.gitignore"
 
-# Agent profiles and skills no longer ship with the template: iii-directory
-# downloads them on demand.
+# Agent profiles and skills no longer ship with the template: they come from
+# the registry bundles of the workers it declares (iii-directory writes a
+# bundle's agents/<id>.md into the project), or from the kits it installs.
 assert_absent "$HARNESS_DIR/agents"
 assert_absent "$HARNESS_DIR/skills"
 
@@ -601,6 +602,80 @@ for entry in entries:
     if not re.search(r"^      - \{ provider: \S+, model: \S+", entry, re.M):
         sys.exit(f"FAIL: {path}: {title.group(1)} lists no models")
 PYEOF
+
+# Every agent profile an onboarding.yaml names reaches the project: a Directory
+# built-in, agents/<id>.md the template ships, agents/<id>.md in the latest
+# registry bundle of a package:// worker its compose declares, or an agent of a
+# kit the file installs. Otherwise the wizard's prompt opens a chat whose
+# profile the Directory answers with not_found.
+check_onboarding_profiles() {
+  python3 - "$1" <<'PYEOF'
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+REGISTRY = "https://api.workers.iii.dev"
+BUILT_INS = ["default", "iii", "iii-minimal"]
+template = Path(sys.argv[1])
+onboarding = (template / "onboarding.yaml").read_text()
+# Only the entries of `files:` are copied: a longer path or a next step that names the file is not one.
+listed = set()
+in_files = False
+for line in (template / "template.yaml").read_text().splitlines():
+    if line[:1] not in ("", " ", "#"):
+        in_files = line.startswith("files:")
+    elif in_files and (entry := re.fullmatch(r"""  - ["']?(.+?)["']?\s*""", line)):
+        listed.add(entry.group(1))
+compose = (template / "worker-compose.yaml").read_text()
+
+
+def registry(path):
+    # A registry that cannot answer fails the check instead of passing it.
+    out = subprocess.run(
+        ["curl", "-fsS", "-A", "curl", REGISTRY + path],
+        capture_output=True, text=True,
+    )
+    if out.returncode != 0:
+        sys.exit(f"FAIL: GET {REGISTRY}{path}: {out.stderr.strip()}")
+    return json.loads(out.stdout)
+
+
+workers = [w.rsplit("/", 1)[-1] for w in re.findall(r"""^    worker: ["']?package://([^"'\s]+)["']?$""", compose, re.M)]
+head = onboarding.split("\nprompts:\n", 1)[0]
+kits = re.findall(r"^  - ([\w.-]+/[\w.-]+(?:@\S+)?)$", head, re.M)
+
+delivered = set(BUILT_INS)
+for worker in workers:
+    for skill in registry(f"/w/{worker}/skills?version=latest")["skills"]:
+        if re.fullmatch(r"agents/[^/]+\.md", skill["path"]):
+            delivered.add(skill["path"][len("agents/"):-len(".md")])
+for kit in kits:
+    name, _, version = kit.partition("@")
+    for agent in registry(f"/k/{name}?version={version or 'latest'}")["kit"]["agents"]:
+        delivered.add(agent["id"])
+
+# A prompt's own keys sit four spaces in; its message text sits deeper, so an `agent:` line inside a message is not read.
+named = sorted(set(re.findall(r"""^    agent:\s*["']?([^"'\s]+)["']?\s*$""", onboarding.partition("\nprompts:\n")[2], re.M)))
+if not named:
+    sys.exit(f"FAIL: {template.name}/onboarding.yaml: no prompt names an agent profile")
+missing = []
+for agent in named:
+    shipped = f"agents/{agent}.md"
+    if agent in delivered or (template / shipped).is_file() and shipped in listed:
+        continue
+    missing.append(
+        f"FAIL: {template.name}/onboarding.yaml names agent profile {agent}, which nothing delivers.\n"
+        f"  looked for: a Directory built-in ({', '.join(BUILT_INS)});"
+        f" {template.name}/{shipped} listed under files:;"
+        f" {shipped} in the latest registry bundle of {', '.join(workers) or 'no package worker'};"
+        f" an agent of kit {', '.join(kits) or '(none listed)'}"
+    )
+if missing:
+    sys.exit("\n".join(missing))
+PYEOF
+}
 
 # The printed next steps lead to the setup wizard, not to a profile.
 assert_contains "$TMP_DIR/harness-init.log" "continue with the setup wizard"
@@ -745,5 +820,10 @@ if worker_init_supported "$III_INSTALLED_VERSION"; then
 else
   echo "Skipping iii worker init checks: removed in 0.23 (installed $III_INSTALLED_VERSION)"
 fi
+
+# Last, so a profile that is not published yet does not hide the checks above.
+for onboarding in "$TEMPLATE_DIR"/*/onboarding.yaml; do
+  check_onboarding_profiles "$(dirname "$onboarding")"
+done
 
 echo "init smoke tests passed"
