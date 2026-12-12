@@ -20,7 +20,7 @@ permissions:
 jobs:
   bump:
     name: Bump and open PR
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.CI_LINUX_RUNNER_ONCE || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
       # Use the org CI app so the bump commit/PR is authored by iii-ci[bot]
