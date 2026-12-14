@@ -339,6 +339,13 @@ assert_file "$PROJECT_DIR/.gitignore"
 assert_absent "$PROJECT_DIR/config.yaml"
 assert_absent "$PROJECT_DIR/iii.worker.yaml"
 assert_contains "$PROJECT_DIR/worker-compose.yaml" "namespace: default"
+# The default project has to resolve against the registry as it is today, not
+# only scaffold: from 2026-11-04 (state 0.23.0 on latest) its pinned -rc versions
+# answered PACKAGE_NOT_RESOLVED to `iii compose --up`, and this smoke stayed green.
+(
+  cd "$PROJECT_DIR"
+  iii compose build --file worker-compose.yaml
+)
 
 echo "Testing iii project init --template quickstart"
 (
