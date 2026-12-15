@@ -153,6 +153,7 @@ containers:
       - harness
       - browser
       - kanban
+      - ui-runtime
 
   ide: # shell
     worker: package://ide
@@ -174,6 +175,7 @@ containers:
       - ide
       - browser
       - kanban
+      - ui-runtime
 
   browser: # Chromium sessions + one-shot fetches (browser::fetch) for verification
     worker: package://browser
@@ -181,4 +183,12 @@ containers:
 
   kanban:
     worker: package://kanban
+    version: "latest"
+
+  # Runs the scripts of workers' own screens for the iii app (kanban's board,
+  # browser's, and those of any worker with a native UI): an iPhone or iPad
+  # can't run them itself, so they run here, one sandboxed VM per open screen.
+  # Only the app calls it.
+  ui-runtime:
+    worker: package://ui-runtime
     version: "latest"

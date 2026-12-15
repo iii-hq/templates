@@ -68,6 +68,7 @@ containers:
       - http
       - rbac-proxy
       - mcp-server
+      - ui-runtime
 
   ide: # files and commands for agents and the ADE (registers shell::* and coder::*)
     worker: package://ide
@@ -90,9 +91,18 @@ containers:
       - http
       - rbac-proxy
       - mcp-server
+      - ui-runtime
 
   browser: # Chromium sessions + one-shot fetches (browser::fetch) for verification
     worker: package://browser
+    version: "latest"
+
+  # Runs the scripts of workers' own screens for the iii app (browser's, and
+  # those of any worker with a native UI): an iPhone or iPad can't run them
+  # itself, so they run here, one sandboxed VM per open screen. Only the app
+  # calls it.
+  ui-runtime:
+    worker: package://ui-runtime
     version: "latest"
 
   # Serves the pages agents build and mcp-server's /mcp endpoint, on port
