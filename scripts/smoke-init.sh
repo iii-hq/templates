@@ -524,6 +524,8 @@ for expected in README.md worker-compose.yaml .env .gitignore; do
 done
 assert_contains "$HK_DIR/worker-compose.yaml" "worker: package://harness"
 assert_contains "$HK_DIR/worker-compose.yaml" "worker: package://kanban"
+# The iii app runs workers' own screens through it on an iPhone or iPad.
+assert_contains "$HK_DIR/worker-compose.yaml" "worker: package://ui-runtime"
 assert_contains "$HK_DIR/worker-compose.yaml" "env_file: [./.env]"
 
 # The shipped file resolves every package, kanban included.
@@ -588,6 +590,8 @@ fi
 # No model provider ships with the harness: the ADE's setup wizard adds the
 # one the user connects.
 assert_not_contains "$HARNESS_DIR/worker-compose.yaml" "package://provider-"
+# The iii app runs workers' own screens through it on an iPhone or iPad.
+assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://ui-runtime"
 
 # The setup wizard's example prompts ship with the project, and every one
 # names a profile (iii-directory serves the profiles).

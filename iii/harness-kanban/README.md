@@ -82,6 +82,7 @@ that they are cached.
 | 5    | `ade`                                                                 | The web console                                                                     |
 | 6    | `browser`                                                             | Chromium sessions and one-shot fetches (`browser::fetch`) the profiles verify with |
 | 7    | `kanban`                                                              | The board, its console pages, and the five agent profiles                           |
+| 8    | `ui-runtime`                                                          | The scripts of the workers' own screens in the iii app (kanban's board, browser's)  |
 
 ## Kanban board and agent profiles
 
