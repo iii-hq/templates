@@ -592,6 +592,10 @@ fi
 assert_not_contains "$HARNESS_DIR/worker-compose.yaml" "package://provider-"
 # The iii app runs workers' own screens through it on an iPhone or iPad.
 assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://ui-runtime"
+assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://acp-client"
+assert_not_contains "$HARNESS_DIR/worker-compose.yaml" "mcp-server"
+assert_not_contains "$HARNESS_DIR/worker-compose.yaml" "rbac-proxy"
+assert_not_contains "$HARNESS_DIR/worker-compose.yaml" "III_MCP_ENGINE_URL"
 
 # The setup wizard's example prompts ship with the project, and every one
 # names a profile (iii-directory serves the profiles).
