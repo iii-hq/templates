@@ -68,6 +68,7 @@ containers:
       - http
       - acp-client
       - ui-runtime
+      - home
 
   ide: # files and commands for agents and the ADE (registers shell::* and coder::*)
     worker: package://ide
@@ -90,6 +91,7 @@ containers:
       - http
       - acp-client
       - ui-runtime
+      - home
 
   browser: # Chromium sessions + one-shot fetches (browser::fetch) for verification
     worker: package://browser
@@ -102,6 +104,15 @@ containers:
   ui-runtime:
     worker: package://ui-runtime
     version: "latest"
+
+  # Keeps the Home of the iii app: its views and the widgets in each, the same
+  # on every device. Agents look at it (home::look) and change it
+  # (home::apply), and every change can be undone.
+  home:
+    worker: package://home
+    version: "latest"
+    start_after:
+      - state
 
   # Serves the pages agents build on port 3111 (configuration entry `http`).
   #
