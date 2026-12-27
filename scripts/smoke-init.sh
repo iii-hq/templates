@@ -592,6 +592,8 @@ fi
 assert_not_contains "$HARNESS_DIR/worker-compose.yaml" "package://provider-"
 # The iii app runs workers' own screens through it on an iPhone or iPad.
 assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://ui-runtime"
+# The iii app keeps its Home here; the app's onboarding installs this template.
+assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://home"
 assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://acp-client"
 assert_not_contains "$HARNESS_DIR/worker-compose.yaml" "mcp-server"
 assert_not_contains "$HARNESS_DIR/worker-compose.yaml" "rbac-proxy"
