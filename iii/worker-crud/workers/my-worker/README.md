@@ -64,6 +64,23 @@ export const MODEL = {
 3. **Write the public page** in `web/App.tsx` and `web/app.css`, calling the worker through `createApi(client)` from `web/client.ts`.
 4. **Run** `pnpm typecheck && pnpm test && pnpm build`.
 
+## Announce changes, and let a chat watch one thing
+
+When something in the worker changes, say so with an event, so that pages, automations and agents react instead of asking again and again:
+
+- Register a private `my-worker::on-<what>` function and call it after the change is stored. `my-worker::on-change` is one: `src/store.ts` calls it after every write.
+- Give the event an `event_id` that depends only on the change, so an observer that gets it twice acts once.
+- Nothing is replayed: whoever observes does that first and then reads the current state once.
+
+When the worker reads something a person follows until it is done, such as a build, a ticket or a parcel, add a watch beside it. An agent can then end its turn and is called when something needs it:
+
+| Function | What it does |
+|---|---|
+| `my-worker::<thing>::on-event` | Private. Called for each thing worth acting on, and once at the end with the reason |
+| `my-worker::<thing>::watch` | Starts the watch and returns the state now. The caller picks the `watch_id` and observes `on-event` with it before |
+| `my-worker::<thing>::unwatch` | Stops it |
+| `my-worker::<thing>::watch-status` | The state now, and why the watch ended. Never asks the service |
+
 ## Commands
 
 ```sh
