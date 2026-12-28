@@ -81,6 +81,8 @@ When the worker reads something a person follows until it is done, such as a bui
 | `my-worker::<thing>::unwatch` | Stops it |
 | `my-worker::<thing>::watch-status` | The state now, and why the watch ended. Never asks the service |
 
+The [guide to events and watches](https://github.com/iii-hq/workers/blob/main/docs/sops/events-and-watches.md) has the rest.
+
 ## Commands
 
 ```sh
