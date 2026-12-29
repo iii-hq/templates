@@ -594,6 +594,8 @@ assert_not_contains "$HARNESS_DIR/worker-compose.yaml" "package://provider-"
 assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://ui-runtime"
 # The iii app keeps its Home here; the app's onboarding installs this template.
 assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://home"
+# The iii app's command palette is ranked by it.
+assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://palette"
 assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://acp-client"
 assert_not_contains "$HARNESS_DIR/worker-compose.yaml" "mcp-server"
 assert_not_contains "$HARNESS_DIR/worker-compose.yaml" "rbac-proxy"
