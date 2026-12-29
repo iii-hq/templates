@@ -69,6 +69,7 @@ containers:
       - acp-client
       - ui-runtime
       - home
+      - palette
 
   ide: # files and commands for agents and the ADE (registers shell::* and coder::*)
     worker: package://ide
@@ -92,6 +93,7 @@ containers:
       - acp-client
       - ui-runtime
       - home
+      - palette
 
   browser: # Chromium sessions + one-shot fetches (browser::fetch) for verification
     worker: package://browser
@@ -110,6 +112,15 @@ containers:
   # (home::apply), and every change can be undone.
   home:
     worker: package://home
+    version: "latest"
+    start_after:
+      - state
+
+  # Ranks what the iii app's command palette (⌘K) lists: the app's own rows with
+  # the engine's chats, workers and functions, and what was picked last, the
+  # same on every device. Only the app calls it.
+  palette:
+    worker: package://palette
     version: "latest"
     start_after:
       - state
