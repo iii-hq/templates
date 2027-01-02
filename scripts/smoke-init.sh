@@ -592,8 +592,9 @@ fi
 assert_not_contains "$HARNESS_DIR/worker-compose.yaml" "package://provider-"
 # The iii app runs workers' own screens through it on an iPhone or iPad.
 assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://ui-runtime"
-# The iii app keeps its Home here; the app's onboarding installs this template.
-assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://home"
+# The iii app keeps its Dashboard here; the app's onboarding installs this template. `home` alone brings nothing:
+# `compose up` doesn't add what a worker depends on.
+assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://cockpit"
 # The iii app's command palette is ranked by it.
 assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://palette"
 assert_contains "$HARNESS_DIR/worker-compose.yaml" "worker: package://acp-client"
