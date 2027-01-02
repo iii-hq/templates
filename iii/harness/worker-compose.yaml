@@ -68,7 +68,7 @@ containers:
       - http
       - acp-client
       - ui-runtime
-      - home
+      - cockpit
       - palette
 
   ide: # files and commands for agents and the ADE (registers shell::* and coder::*)
@@ -92,7 +92,7 @@ containers:
       - http
       - acp-client
       - ui-runtime
-      - home
+      - cockpit
       - palette
 
   browser: # Chromium sessions + one-shot fetches (browser::fetch) for verification
@@ -107,11 +107,11 @@ containers:
     worker: package://ui-runtime
     version: "latest"
 
-  # Keeps the Home of the iii app: its views and the widgets in each, the same
-  # on every device. Agents look at it (home::look) and change it
-  # (home::apply), and every change can be undone.
-  home:
-    worker: package://home
+  # Keeps the Dashboard of the iii app: its views and the widgets in each, the
+  # same on every device. Agents look at it (cockpit::dashboard::look) and change
+  # it (cockpit::dashboard::apply), and every change can be undone.
+  cockpit:
+    worker: package://cockpit
     version: "latest"
     start_after:
       - state
