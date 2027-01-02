@@ -37,6 +37,25 @@ An iii worker with one function and two pages: the public page users open in a b
 2. Add `<name>` to `API_FUNCTIONS` in `src/web.ts`. Port 3111 has no auth, so list only what any local program may call.
 3. Call it from `ui/WorkerPage.tsx` with `host.iii.trigger('my-worker::<name>', payload)` in the ADE, and from `web/App.tsx` with `client.call('<name>', payload)` in the public page, which goes through `POST /my-worker/api/<name>`.
 
+## Announce changes, and let a chat watch one thing
+
+When something in the worker changes, say so with an event, so that pages, automations and agents react instead of asking again and again:
+
+- Register a private `my-worker::on-<what>` function and call it after the change is stored. `my-worker::on-hello` in `src/index.ts` shows the shape.
+- Give the event an `event_id` that depends only on the change, so an observer that gets it twice acts once.
+- Nothing is replayed: whoever observes does that first and then reads the current state once.
+
+When the worker reads something a person follows until it is done, such as a build, a ticket or a parcel, add a watch beside it. An agent can then end its turn and is called when something needs it:
+
+| Function | What it does |
+|---|---|
+| `my-worker::<thing>::on-event` | Private. Called for each thing worth acting on, and once at the end with the reason |
+| `my-worker::<thing>::watch` | Starts the watch and returns the state now. The caller picks the `watch_id` and observes `on-event` with it before |
+| `my-worker::<thing>::unwatch` | Stops it |
+| `my-worker::<thing>::watch-status` | The state now, and why the watch ended. Never asks the service |
+
+The [guide to events and watches](https://github.com/iii-hq/workers/blob/main/docs/sops/events-and-watches.md) has the rest.
+
 ## Commands
 
 ```sh
